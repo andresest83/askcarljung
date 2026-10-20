@@ -1,0 +1,6 @@
+[server]
+address = "localhost"     # only this machine (a Windows browser still reaches WSL's localhost)
+headless = true           # no browser auto-open, no first-run email prompt
+
+[browser]
+gatherUsageStats = false

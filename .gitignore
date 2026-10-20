@@ -5,3 +5,5 @@ runs/
 CLAUDE.md
 corpus/
 .env
+images/
+.playwright-mcp/
