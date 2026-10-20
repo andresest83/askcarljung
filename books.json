@@ -1,0 +1,422 @@
+[
+ {
+  "slug": "psychology_of_the_unconscious",
+  "book": "Psychology of the Unconscious",
+  "type": "legacy",
+  "path": "pg65903.txt",
+  "source": "gutenberg"
+ },
+ {
+  "slug": "memories_dreams_reflections",
+  "book": "Memories, Dreams, Reflections",
+  "type": "legacy",
+  "path": "memories_dreams_reflections.md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw01",
+  "book": "Psychiatric Studies",
+  "cw": "CW 1",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 01 - Psychiatric Studies/Jung, C. G. - [CW 01] Psychiatric Studies (Princeton, 1983).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw02",
+  "book": "Experimental Researches",
+  "cw": "CW 2",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 02 - Experimental Researches/Jung, C. G. - [CW 02] Experimental Researches (Princeton, 1981).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw03",
+  "book": "The Psychogenesis of Mental Disease",
+  "cw": "CW 3",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 03 - Psychogenesis of Mental Disease/Jung, C. G. - [CW 03] Psychogenesis of Mental Disease (Princeton, 1982).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw04",
+  "book": "Freud and Psychoanalysis",
+  "cw": "CW 4",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 04 - Freud and Psychoanalysis/Jung, C. G. - [CW 04] Freud and Psychoanalysis (Princeton, 1985).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw05",
+  "book": "Symbols of Transformation",
+  "cw": "CW 5",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 05 - Symbols of Transformation/Jung, C. G. - [CW 05] Symbols of Transformation (Princeton, 1976).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw06",
+  "book": "Psychological Types",
+  "cw": "CW 6",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 06 - Psychological Types/Jung, C. G. - [CW 06] Psychological Types (Princeton, 1976).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw07",
+  "book": "Two Essays on Analytical Psychology",
+  "cw": "CW 7",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 07 - Two Essays on Analytical Psychology/Jung, C. G. - [CW 07] Two Essays on Analytical Psychology (Princeton, 1972).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw08",
+  "book": "The Structure and Dynamics of the Psyche",
+  "cw": "CW 8",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 08 - Structure and Dynamics of the Psyche/Jung, C. G. - [CW 08] Structure and Dynamics of the Psyche (Princeton, 1975).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw09_1",
+  "book": "The Archetypes and the Collective Unconscious",
+  "cw": "CW 9i",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 09(1) - Archetypes and the Collective Unconscious/Jung, C. G. - [CW 09-1] Archetypes and the Collective Unconscious (Princeton, 1980).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw09_2",
+  "book": "Aion",
+  "cw": "CW 9ii",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (1 vol. edition)/Jung, C. G. - [CW 01-19] Collected Works, One-Volume Edition (Princeton, 2014).md",
+  "source": "epub",
+  "slice": [
+   "^# \\**AION",
+   "^# CIVILIZATION IN TRANSITION"
+  ]
+ },
+ {
+  "slug": "cw10",
+  "book": "Civilization in Transition",
+  "cw": "CW 10",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 10 - Civilization in Transition/Jung, C. G. - [CW 10] Civilization in Transition (Princeton, 1970).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw11",
+  "book": "Psychology and Religion: West and East",
+  "cw": "CW 11",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 11 - Psychology and Religion_ West and East/Jung, C. G. - [CW 11] Psychology and Religion_ West and East (Princeton, 1973).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw12",
+  "book": "Psychology and Alchemy",
+  "cw": "CW 12",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 12 - Psychology and Alchemy/Jung, C. G. - [CW 12] Psychology and Alchemy (Princeton, 1980).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw13",
+  "book": "Alchemical Studies",
+  "cw": "CW 13",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 13 - Alchemical Studies/Jung, C. G. - [CW 13] Alchemical Studies (Princeton, 1970).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw14",
+  "book": "Mysterium Coniunctionis",
+  "cw": "CW 14",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 14 - Mysterium Coniunctionis/Jung, C. G. - [CW 14] Mysterium Coniunctionis (Princeton, 1977).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw15",
+  "book": "The Spirit in Man, Art, and Literature",
+  "cw": "CW 15",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 15 - Spirit in Man, Art, and Literature/Jung, C. G. - [CW 15] Spirit in Man, Art, and Literature (Princeton, 1971).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw16",
+  "book": "The Practice of Psychotherapy",
+  "cw": "CW 16",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 16 - Practice of Psychotherapy/Jung, C. G. - [CW 16] Practice of Psychotherapy (Princeton, 1985).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw17",
+  "book": "The Development of Personality",
+  "cw": "CW 17",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 17 - Development of Personality/Jung, C. G. - [CW 17] Development of Personality (Princeton, 1981).md",
+  "source": "epub"
+ },
+ {
+  "slug": "cw18",
+  "book": "The Symbolic Life",
+  "cw": "CW 18",
+  "type": "cw",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Collected Works of C. G. Jung (20 vols.)/Vol. 18 - Symbolic Life_ Miscellaneous Writings/Jung, C. G. - [CW 18] Symbolic Life_ Miscellaneous Writings (Princeton, 1976).md",
+  "source": "epub"
+ },
+ {
+  "slug": "seminar_1925",
+  "book": "Introduction to Jungian Psychology: Notes of the Seminar on Analytical Psychology Given in 1925",
+  "type": "seminar",
+  "source": "seminar_notes",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Introduction to Jungian Psychology [ed. McGuire]/Jung, C. G. - Introduction to Jungian Psychology (Princeton, 2012).md",
+  "start": "^## ANALYTICAL PSYCHOLOGY$",
+  "end": "^## INDEXES",
+  "default_speaker": "Dr. Jung",
+  "heading_lines": []
+ },
+ {
+  "slug": "kundalini_yoga",
+  "book": "The Psychology of Kundalini Yoga",
+  "type": "seminar",
+  "source": "seminar_notes",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Psychology of Kundalini Yoga, The/Jung, C. G. - Psychology of Kundalini Yoga (Princeton, 1996).md",
+  "start": "^## LECTURE 1$",
+  "end": "^## APPENDIX 4",
+  "default_speaker": "Dr. Jung",
+  "heading_lines": [
+   [
+    "^[A-Z][A-Z ’'.,-]{9,}$",
+    3
+   ]
+  ]
+ },
+ {
+  "slug": "childrens_dreams",
+  "book": "Children's Dreams: Notes from the Seminar Given in 1936–1940",
+  "type": "seminar",
+  "source": "seminar_notes",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Children's Dreams [eds. L. Jung and Meyer-Grass]/Jung, C. G. - Children's Dreams (Princeton, 2008).md",
+  "start": "^## \\*?1\\*?$",
+  "end": "^## \\*?Appendix",
+  "default_speaker": "Professor Jung",
+  "heading_lines": [
+   [
+    "^[A-Z]\\. [A-Z][A-Z0-9 ,.’'()-]{8,}$",
+    3
+   ]
+  ]
+ },
+ {
+  "slug": "dream_interpretation",
+  "book": "Dream Interpretation Ancient and Modern: Notes from the Seminar Given in 1936–1941",
+  "type": "seminar",
+  "source": "seminar_notes",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Dream Interpretation Ancient and Modern [eds. Peck et al.]/Jung, C. G. - Dream Interpretation Ancient and Modern (Princeton, 2014).md",
+  "start": "^A\\. Older Literature on Dream Interpretation$",
+  "end": "^!\\[[^\\]]*\\]\\([^)]*\\) Bibliography",
+  "default_speaker": "Professor Jung",
+  "heading_lines": [
+   [
+    "^[A-D]\\. [A-Z][a-z].{5,60}$",
+    2
+   ],
+   [
+    "^CHAPTER \\d+$",
+    3,
+    "join_next"
+   ],
+   [
+    "^([A-G]\\. )?(INITIAL SESSION|AT A LATER MEETING) OF THE SEMINAR$",
+    4
+   ],
+   [
+    "^\\d+\\. [A-Z][A-Z ,.’'-]{8,}$",
+    4
+   ]
+  ]
+ },
+ {
+  "slug": "letters_neumann",
+  "book": "Analytical Psychology in Exile: The Correspondence of C. G. Jung and Erich Neumann",
+  "type": "letters",
+  "source": "letters",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Analytical Psychology in Exile [ed. Liebscher]/Liebscher, Martin (ed.) - Analytical Psychology in Exile (Princeton, 2015).md",
+  "ranges": [
+   [
+    "^1 J$",
+    "^ON THE JEWISH HISTORY OF RELIGION$"
+   ]
+  ],
+  "codes": {
+   "J": "C. G. Jung",
+   "N": "Erich Neumann",
+   "AJ": "Aniela Jaffé",
+   "MJS": "Marie-Jeanne Schmid"
+  }
+ },
+ {
+  "slug": "letters_schmid",
+  "book": "The Question of Psychological Types: The Correspondence of C. G. Jung and Hans Schmid-Guisan",
+  "type": "letters",
+  "source": "letters",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Question of Psychological Types, The [eds. Beebe and Falzeder]/Beebe, John (ed.) - Question of Psychological Types (Princeton, 2013).md",
+  "ranges": [
+   [
+    "^1 J$",
+    "^Appendix$"
+   ]
+  ],
+  "codes": {
+   "J": "C. G. Jung",
+   "S": "Hans Schmid-Guisan"
+  }
+ },
+ {
+  "slug": "letters_kirsch",
+  "book": "The Jung–Kirsch Letters",
+  "type": "letters",
+  "source": "letters",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Jung-Kirsch Letters [ed. Lammers]/Lammers, Ann Conrad (ed.) - Jung-Kirsch Letters (Routledge, 2016).md",
+  "ranges": [
+   [
+    "^1928–1932$",
+    "^APPENDIX A$"
+   ],
+   [
+    "^APPENDIX B$",
+    "^APPENDIX C$"
+   ]
+  ],
+  "signers": [
+   [
+    "MARIANNE JUNG",
+    "Marianne Jung"
+   ],
+   [
+    "ANIELA( JAFF[EÉé])?|JAFF[EÉé]",
+    "Aniela Jaffé"
+   ],
+   [
+    "HILDE( KIRSCH)?",
+    "Hilde Kirsch"
+   ],
+   [
+    "JAMES( KIRSCH| K\\.?)?|\\bJim|J\\. ?K\\.?",
+    "James Kirsch"
+   ],
+   [
+    "(C\\. ?G\\. ?)?JUNG|C\\. ?G\\. ?J\\.?|C\\.G\\.J\\.?",
+    "C. G. Jung"
+   ]
+  ],
+  "letterhead": [
+   [
+    "^Dr\\. C\\. G\\. Jung$",
+    "C. G. Jung"
+   ]
+  ],
+  "salutation_to": [
+   [
+    "Kirsch|James|Colleague",
+    "C. G. Jung"
+   ],
+   [
+    "Professor|Prof|Prf|Dr\\. Jung",
+    "James Kirsch"
+   ],
+   [
+    "^To whom it may concern",
+    "C. G. Jung"
+   ]
+  ]
+ },
+ {
+  "slug": "red_book",
+  "book": "The Red Book: Liber Novus (Reader's Edition)",
+  "type": "book",
+  "source": "epub",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Red Book _ Liber Novus_ A Readers Edition [ed. Shamdasani]/Jung, C. G. - Red Book [Liber Novus]_ A Readers Edition (Norton, 2009).md",
+  "ranges": [
+   [
+    "^Liber Primus$",
+    "^Appendix A$"
+   ],
+   [
+    "^Appendix B Commentaries$",
+    "^Acknowledgments$"
+   ]
+  ],
+  "heading_lines": [
+   [
+    "^\\[(Liber Primus|Liber Secundus|Scrutinies|Epilogue|Appendix [BC][^\\]]*)\\]\\(\\.\\./Text/contents",
+    2
+   ],
+   [
+    "^\\[[^\\]]+\\]\\(\\.\\./Text/contents",
+    3
+   ]
+  ],
+  "drop_lines": [
+   "^\\[?fol\\. [^\\]]*\\]?$",
+   "^\\[HI [^\\]]+\\]$",
+   "^\\d+/\\d+ \\[Image \\d+\\]$",
+   "^Cap\\.? [ivxlc]+\\.?(\\s.*)?$"
+  ],
+  "strip": [
+   "\\s*\\[?fol\\. [ivxlc]+\\([rv]\\)(/[ivxlc]+\\([rv]\\))?\\]?",
+   "\\s*\\[[A-Z]{2,3} [ivxlc0-9]+ ?\\([rv]\\)\\]",
+   "\\s*(\\d+/\\d+ )?\\[Image \\d+\\]( \\d+/\\d+)?"
+  ]
+ },
+ {
+  "slug": "man_and_his_symbols",
+  "book": "Man and His Symbols",
+  "type": "book",
+  "source": "epub",
+  "path": "Jung-Carl-Gustav/Jung, Carl Gustav/Man and His Symbols/Jung, C. G. - Man and His Symbols (Dell, 1968).md",
+  "ranges": [
+   [
+    "^# PART 1\\b",
+    "^# NOTES$"
+   ]
+  ],
+  "authors": [
+   [
+    "^PART 1\\b",
+    "C. G. Jung",
+    "Part 1: Approaching the Unconscious"
+   ],
+   [
+    "^PART 2\\b",
+    "Joseph L. Henderson",
+    "Part 2: Ancient Myths and Modern Man"
+   ],
+   [
+    "^PART 3\\b",
+    "Marie-Louise von Franz",
+    "Part 3: The Process of Individuation"
+   ],
+   [
+    "^PART 4\\b",
+    "Aniela Jaffé",
+    "Part 4: Symbolism in the Visual Arts"
+   ],
+   [
+    "^PART 5\\b",
+    "Jolande Jacobi",
+    "Part 5: Symbols in an Individual Analysis"
+   ],
+   [
+    "^CONCLUSION",
+    "Marie-Louise von Franz",
+    "Conclusion: Science and the Unconscious"
+   ]
+  ]
+ }
+]

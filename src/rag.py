@@ -1,4 +1,4 @@
-"""Step 4: RAG = Retrieve (Chroma) -> Augment (prompt with numbered sources) -> Generate (Ollama LLM).
+"""Step 4: RAG = Retrieve (Postgres + pgvector) -> Augment (prompt with numbered sources) -> Generate (Ollama LLM).
 
 Usage: .venv/bin/python src/rag.py "What is the function of dreams?"
        .venv/bin/python src/rag.py --author "C. G. Jung" "..."     # metadata filter
@@ -14,17 +14,17 @@ from pathlib import Path
 import requests
 
 from index import OLLAMA
-from search import search
+from search import DEFAULT_MODEL, cite, search
 
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "runs" / "rag_log.jsonl"
 
 LLM = "qwen3:8b"
-EMBED = "nomic-embed-text"
+EMBED = DEFAULT_MODEL
 PERSONA = "hf.co/RichardErkhov/CometKing_-_Gemma-2-2b-it-chat-carl-jung-gguf:Q8_0"
 REFUSAL = "I can't find this in my sources."
 
-PROMPT_VERSION = "v1-grounded"
+PROMPT_VERSION = "v1.1-grounded"          # v1.1: source labels carry CW volume, § range, inferred attribution
 SYSTEM = f"""You are a research assistant for the writings of C. G. Jung and his collaborators.
 Answer the question using ONLY the numbered sources provided by the user.
 
@@ -38,7 +38,8 @@ Rules:
 
 
 def build_user_message(question, hits):
-    blocks = [f"[S{n}] {h['book']} > {h['section']} (author: {h['author']})\n{h['text']}"
+    blocks = [f"[S{n}] {cite(h)} (author: {h['author']}"
+              f"{', attribution inferred' if h['attribution'] == 'inferred' else ''})\n{h['text']}"
               for n, h in enumerate(hits, 1)]
     return "SOURCES:\n\n" + "\n\n".join(blocks) + f"\n\nQUESTION: {question}"
 
@@ -75,8 +76,8 @@ def rag(question, k=5, author=None, embed_model=EMBED, llm=LLM):
     record = {
         "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "mode": "rag", "question": question,
         "embed_model": embed_model, "llm": llm, "prompt_version": PROMPT_VERSION, "k": k, "author_filter": author,
-        "retrieved": [{"id": h["id"], "dist": round(h["distance"], 4), "book": h["book"],
-                       "section": h["section"], "author": h["author"]} for h in hits],
+        "retrieved": [{"id": h["id"], "dist": round(h["distance"], 4), "cite": cite(h), "author": h["author"],
+                       "attribution": h["attribution"]} for h in hits],
         "answer": answer, "checks": checks,
         "prompt_tokens": raw.get("prompt_eval_count"), "answer_tokens": raw.get("eval_count"),
         "t_retrieve_s": round(t_retrieve, 2), "t_total_s": round(time.time() - t0, 2),
@@ -125,7 +126,7 @@ if __name__ == "__main__":
         print(textwrap.fill(r["answer"], 110), "\n")
         for n, h in enumerate(hits, 1):
             mark = "*" if n in r["checks"]["cited"] else " "
-            print(f" {mark}[S{n}] {h['book']} > {h['section']} ({h['author']})  dist={h['distance']:.3f}  id={h['id']}")
+            print(f" {mark}[S{n}] {cite(h)} ({h['author']})  dist={h['distance']:.3f}  id={h['id']}")
         c = r["checks"]
         print(f"\ncited={c['cited']} invalid={c['invalid']} refusal={c['refusal']} uncited={c['uncited_answer']} | "
               f"prompt={r['prompt_tokens']} tok, answer={r['answer_tokens']} tok, "

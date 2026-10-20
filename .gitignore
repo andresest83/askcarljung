@@ -1,7 +1,7 @@
 .venv/
 __pycache__/
 *.pyc
-vectordb/
 runs/
 CLAUDE.md
 corpus/
+.env

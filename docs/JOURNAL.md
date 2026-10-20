@@ -96,5 +96,69 @@ Pipeline:
 - Reproducible: the same question gives the same answer and chunks (temp 0.1, fixed index).
 - Fine-tuning learned the **style, not the facts**. RAG gives facts with sources; the two can be combined.
 
+## Corpus v2: rebuild from scratch (2026-10-19)
+Andrés added a folder of 62 Jung titles (43 EPUBs). Plan, decisions and per-book verdicts: `notes/corpus-inventory.md`.
+- **Manifest** `books.json` (in git: titles + paths, no text). `clean.py` has one function per book *type*, not per book.
+- Dropped from v1: *Collected Papers* and *Theory of Psychoanalysis* (older translations of CW text). Kept: *Psychology of the Unconscious* (CW Suppl. B, not in our CW set), MDR (same translation as the new EPUB).
+- EPUB → MD with `markitdown` (0.1.7): text is clean (no mojibake); the work is structure.
+
+**Collected Works (CW 1–18 + 9ii *Aion*, cut from the one-volume edition):** 2.50M words, 13,702 numbered §.
+- Raw split (CW 1–18): body 76%, bibliography + index 14%, footnotes 9%, front matter 2%.
+- Andrés' decisions: (A) drop footnotes (9,964; median 12 words, mostly references, 588 by editors); (B) keep § numbers, so citations can read "CW 9i §329"; (C) keep every heading, and chunks never cross any heading (blocks < 250 words hold only 1.3% of words); (D) drop tables (4,918 lines, mostly CW 2 association data); (E) keep Jung's forewords (before §1, unnumbered; checked by signature).
+- Body = first § (plus the headings above it) up to the first BIBLIOGRAPHY *or* INDEX heading (CW 17 has no bibliography).
+- No single "essay" heading level: `##` in most volumes, `###` in CW 2/3/4/17; "essay title carries footnote 1" fails in CW 12/13/14/18. Hence (C): the chunker builds a heading path.
+- § numbers in the EPUBs are not clean: 9 typos repaired (`[122]` for §222, `[1300]` for §1343), 29 CW 7 appendix cross-refs (`[202] 443 …` = §443, "compare §202"), 1 quote with a cross-ref bracket. One genuine swap left (CW 6 §247 before §246).
+- Attribution inside the CW: CW 18 has 50 speakers (Tavistock Lectures discussion, the Bishop of Southwark …), marked as `SPEAKER:` lines; source typo "Processor Jung". CW 18's prefatory note is by Mary Barker and Margaret Game, so dropped.
+- Lessons: test every rule on all volumes (each first guess failed somewhere); check numbering sequences as a cheap integrity test; a "bug" can be a feature of the edition (CW 7 cross-refs).
+
+**Seminars (1925 [2012 ed.], *Kundalini Yoga*, *Children's Dreams*, *Dream Interpretation Ancient and Modern*):** 353k words, one `seminar()` function, per-book markers in the manifest (start/end, default speaker, heading lines without `#`).
+- They are **notes, not transcripts** (1925 foreword, Cary de Angulo: "as though in the words of the speaker"), so `source: seminar_notes`.
+- Most text has no speaker label. Andrés' decision **F-1**: unlabeled = last speaker, marked `inferred`; `PRESENTED BY X` / `Paper by X` / `(From the paper:)` switch to the presenter; a chapter/case/lecture heading resets to Jung (lectures start unlabeled). Result: Jung = 96% of 1925, 88% *Kundalini*, ~64% *Children's Dreams*, ~69% *Dream Interpretation*; inferred = 32–81% of words.
+- Decision **G**: sessions only (no editors' introductions, member lists, footnotes; *Kundalini* Appendix 4, a translation of the Sanskrit text, dropped).
+- Attribution traps: **"Mrs. Jung"** (Emma Jung) speaks in 1925, so Jung must be an exact label list, never a substring; italic glossed terms looked like speakers (`*Bread* means`, `*Summary*:`), so a label needs a colon and a name needs a title, 2+ words or a role.
+- Open: one person under several labels (Dr. Markus Fierz / Dr. Fierz; Margret Sachs / Mrs. Sachs). Only matters for filtering by participant.
+
+**Letters (Neumann, Schmid-Guisan, Kirsch):** 193k words, 329 letters, one `letters()` function. One letter = one section (`## Letter 12 (J): 11 September 1933`).
+- Andrés' decision **H-1**: both sides indexed, each letter attributed to its writer. Writer priority: "From X" header > letter code > signature > letterhead > salutation (last two = `inferred`).
+- **Validated against the books' own counts:** Neumann (editor's intro: 47 Jung, 61 Neumann, 10 Marie-Jeanne Schmid, 3 Aniela Jaffé) matches exactly; Kirsch ("List of Letters": 86 Jung, 15 Jaffé, 2 Marianne Jung, 5 Hilde Kirsch, 4 other secretaries) vs ours 87 / 15 / 2 / 5 / 4 unknown.
+- Bugs the ground truth caught: code "MJS" (3 letters; regex allowed 2) glued 10 letters onto their predecessors; "From Aniela Jaffé" letters credited to Jung by the salutation rule; the recipient's address at the foot of Jung's carbon copies ("Dr. James Kirsch") read as a signature (Jung 58 → 87 after the fix).
+- Another "Jung" who isn't C. G. Jung: Marianne Jung.
+- Lesson: look for a ground truth inside the source (an editor's count, a list of letters) before trusting heuristics.
+
+**Red Book (Reader's Edition) and *Man and His Symbols* (Dell 1968 EPUB, replaces the OCR scan):** one `book()` function (ranges, heading rules, noise rules, author per heading).
+- Red Book: 187k words. Kept Liber Primus, Liber Secundus, Scrutinies, Epilogue, Appendix B (Jung's "Commentaries") and C (*Black Book 5* entry). Dropped Shamdasani's introduction, the notes (`[142.](#fn-142)`, note the dot) and Appendix A (editor's mandala notes). Chapter titles are links back to the contents page; manuscript references (`fol. ii(v)/iii(r)`, `[HI ii(r)]`, `[OB …]`, `[BP …]`) and page markers (`50/51 [Image 51]`) are stripped, also mid-sentence.
+- MAHS: 111k words, Parts 1–5 + Conclusion with their authors from the headings. Dropped: 97 image captions (italic line after an image; 3.4% of words), the notes, and John Freeman's introduction (decision G).
+
+**Corpus v2 after step 1:** 30 books, 3.63M words (5.8× v1): CW 2.50M, seminars 0.35M, Red Book + MAHS 0.30M, old books 0.28M, letters 0.19M. 92% by Jung; 7.3% of words attributed by inference.
+
+## Step 2 v2: chunking (2026-10-20)
+Andrés' decisions:
+- **Size stays 250 words, ~50 overlap** (a CW § has a median of 151 words: too short as a unit, and overlap would make it worse).
+- **Two strategies.** Prose (one speaker): sentence packing, never across a heading, with the § range. **Turns** (2+ speakers: seminars, CW 18 discussions): short turns (< 50 words) stick to the turn after them, because "an answer does not make sense without knowing the question"; a chunk closes when the main speaker changes; speaker labels stay inline. Data: 51–69% of seminar turns are < 50 words (3–10% of words); ~940 short non-Jung turns are directly followed by Jung.
+- **Header** = book (+ CW volume) > the 2 deepest headings (author[, seminar notes | letter]). No § numbers in the header (no meaning for the vector); § stays in the metadata.
+- **Metadata**: book, cw, section, heading_path, author (main speaker), speakers, attribution (labeled | inferred), par_start/par_end, source, type, file, section_index, chunk_index, words, strategy.
+- Dropped as editorial (rule G): MDR's introduction (Jaffé) and Glossary, the Translator's Note of *Psychology of the Unconscious* (Hinkle, 10.7k words).
+
+Fixes found while checking the chunks:
+- Escaped separators (`\\\\\\_`) were 1-word chunks → lines without a letter or digit are dropped in cleaning.
+- 196 figure captions in CW 12 ("5. Seven virgins being transformed.—Béroalde de Verville …").
+- **51k words of Shamdasani's notes inside the Red Book** ("Phanes is Jung's God …"): the note marker `[208.]` has a dot, and `FN_LINE` didn't allow it. The widened pattern also removed 50k words of editor's notes from the Kirsch book.
+- Kirsch letters, checked again against the book's List of Letters, now **86/86 Jung letters**: Jung's letter of 26 May 1934 had been merged into Kirsch's reply (signature "C. G. JUNG et semper idem." not at line end), so Jung's words were credited to Kirsch; certificates/attests have no salutation (new rule: a signature followed by a new date line starts a new document); a secretary's letter ("I gave Dr. Jung your message") had been credited to Jung.
+- Role labels (Question, Answer, Reply, Remark) are never Jung: "Reply" in CW 18 is the questioner answering Jung's question.
+
+**Result:** 18,282 chunks (v1: 3,143), median 237 words; 16,742 by Jung (92% of words); 1,613 with inferred attribution; 12,505 with a § range; 2,126 turn chunks.
+
 ## Pitch (English, ~40 s)
 > "Jung chatbots like Character AI get the style right but the facts wrong, and none of them cite a source. So I built a local RAG system over five of Jung's books, about 600,000 words. Every chunk carries the book, chapter and real author, because in *Man and His Symbols* Jung wrote only one part. The model answers only from retrieved passages with citations, and refuses when the answer isn't there. Against a fine-tuned persona model, mine got the facts right where the persona invented them. My main lesson: the hard part was the data, not the LLM. And you have to measure retrieval and generation separately."
+
+## Step 3 v2: Postgres + pgvector, qwen3-embedding:4b (2026-10-20)
+- **Vector DB: Chroma → Postgres 18 + pgvector 0.8.7** (Docker, `docker-compose.yml`). Andrés chose design B: `chunks` (text + metadata once) + `emb_qwen3_4b (chunk_id FK ON DELETE CASCADE, halfvec(2560))`, HNSW cosine index. Deleting a chunk or book removes its vectors in every model table.
+- **Embedder: qwen3-embedding:4b** (Q4_K_M, 2560 dims). MTEB English v2 (read 2026-10-20): #7, retrieval 68.5; Qwen3-Embedding-8B 69.4 (4096 dims > halfvec's 4,000 HNSW limit); nomic v1.5 48.0; bge-m3 has no complete eng v2 score. 4B chosen: near-8B score, fits next to qwen3:8b on 16 GB, fits halfvec.
+- `index.py` syncs then embeds only missing vectors, commit per batch (resumable). Full run: 18,282 vectors in 20 min. Sizes: emb table 248 MB, chunks 56 MB.
+- Filtered search sets `hnsw.iterative_scan = relaxed_order` so a WHERE doesn't return fewer than k rows.
+- Smoke test (k=8, prompt v1.1-grounded):
+  - "Who first explored the unconscious empirically?" → Janet **and Freud**, from CW 8 §371–372 and CW 18 §1142–1145 (v1 had only MDR/Gutenberg sources).
+  - "What is the shadow?" → Aion II The Shadow §13–15 at #2; top hit is a Children's Dreams chunk with inferred attribution.
+  - House dream: finds it in CW 18 §483–484 and the 1925 seminar Lecture 3, but the answer **merges two different house dreams** (the MAHS annex/alchemy dream and the 1909 cellar/tomb dream). A faithfulness failure for the golden set.
+  - Cryptocurrency → correct refusal.
+- Old `vectordb/` (Chroma v1, 108 MB) deleted.

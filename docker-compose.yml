@@ -1,0 +1,22 @@
+# Postgres 18 + pgvector: the vector store for AskCarlJung (replaces Chroma, 2026-10-20).
+# Start: docker compose up -d      Stop: docker compose down      Wipe data too: docker compose down -v
+services:
+  db:
+    image: pgvector/pgvector:pg18-trixie      # official pgvector image: Postgres 18 with the extension preinstalled
+    container_name: askcarljung-db
+    environment:
+      POSTGRES_DB: askcarljung
+      POSTGRES_USER: jung
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"                 # only reachable from this machine
+    volumes:
+      - pgdata:/var/lib/postgresql            # Postgres 18 images keep data under a versioned subfolder of this path
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jung -d askcarljung"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:
