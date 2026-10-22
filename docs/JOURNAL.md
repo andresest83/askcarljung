@@ -162,3 +162,21 @@ Fixes found while checking the chunks:
   - House dream: finds it in CW 18 §483–484 and the 1925 seminar Lecture 3, but the answer **merges two different house dreams** (the MAHS annex/alchemy dream and the 1909 cellar/tomb dream). A faithfulness failure for the golden set.
   - Cryptocurrency → correct refusal.
 - Old `vectordb/` (Chroma v1, 108 MB) deleted.
+
+## Streamlit chat UI (2026-10-20)
+- `src/app.py`: single-turn chat over `rag()`, sources expander (cited / not cited, distance), k slider, "only Jung's own words" toggle, warnings for invalid or missing citations. Localhost only (`.streamlit/config.toml`). The last vibe-coded feature: from here on, GitHub issues + feature branches.
+
+## Golden set draft (2026-10-22)
+- **Judge model** (for later): via Cheaper Inference, a different model from qwen3:8b (self-bias). Andrés' rule: the cheapest non-Chinese model that agrees with his hand labels, not Anthropic by default. Candidates: gpt-oss-120b, mistral-small-3.2-24b, gemma-4-31b-it, gpt-6-luna (all < $0.001 per judge call).
+- **Retrieval metrics**, from one top-20 list per question: a chunk is relevant if it contains an evidence quote (string match, so the labels survive re-chunking). hit@k = 1 if any relevant chunk is in the top k; recall@k = relevant chunks found in the top k ÷ all relevant chunks; MRR = mean of 1 / rank of the first relevant chunk.
+- **Draft: 51 entries** in `eval/golden_draft.jsonl`:
+  - 5 from Andrés' favourite notes in *Modern Man in Search of a Soul* (`source: andres-note`).
+  - 23 specific, 7 multi-source, 7 attribution traps (von Franz, Henderson, Neumann, Schmid-Guisan, Kirsch, Hauer, Ms. Adler), 10 must-refuse (out of scope, not in the corpus, false premise).
+- *Modern Man* is not indexed (a duplicate of CW essays). His notes are in the 1933 Dell/Baynes wording, while the corpus has Hull's CW 16 translation. So those 5 test retrieval by meaning, not by words.
+- **`eval/check_golden.py`** reads `chunks.jsonl` (no DB, no embeddings):
+  - every evidence quote must occur verbatim in the named book (after normalizing quotes, dashes, diacritics and case);
+  - the matched chunk's author must equal the expected author;
+  - every `absent` regex of a refusal entry must have 0 hits in the corpus.
+  - First run: 51 entries, 0 failures.
+- Key points are written by Claude, restating the quoted passages. Two that came partly from memory were re-checked against the full chunks. Andrés reviews all of them.
+- Coverage gap: no questions yet for CW 1–4 and CW 14.
