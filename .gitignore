@@ -7,3 +7,5 @@ corpus/
 .env
 images/
 .playwright-mcp/
+inbox/
+eval/*.jsonl

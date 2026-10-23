@@ -180,3 +180,5 @@ Fixes found while checking the chunks:
   - First run: 51 entries, 0 failures.
 - Key points are written by Claude, restating the quoted passages. Two that came partly from memory were re-checked against the full chunks. Andrés reviews all of them.
 - Coverage gap: no questions yet for CW 1–4 and CW 14.
+- 2026-10-23: golden files stay out of git (`eval/*.jsonl` ignored); all entries that survive review are kept (no cut to 40). New git-ignored `inbox/` for files Andrés shares with Claude.
+- 2026-10-23: Andrés reviewed the draft and kept all 51. His note-based questions dig deeper; Claude's are mostly "what did Jung think about X". The mix is kept on purpose.
