@@ -58,6 +58,9 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 CREATE INDEX IF NOT EXISTS chunks_book ON chunks (book);
 CREATE INDEX IF NOT EXISTS chunks_author ON chunks (author);
+-- keyword search: Postgres keeps the stemmed words of `text` up to date itself (generated column) + GIN index
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS tsv tsvector GENERATED ALWAYS AS (to_tsvector('english', text)) STORED;
+CREATE INDEX IF NOT EXISTS chunks_tsv ON chunks USING gin (tsv);
 """
 
 
