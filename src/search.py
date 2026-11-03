@@ -36,6 +36,22 @@ def search(model, query, k=5, where=None):
             [q, *where.values(), k]).fetchall()
 
 
+def fulltext(query, k=5):
+    """Keyword search with Postgres full-text: stemmed words, stop words dropped, no embeddings.
+    plainto_tsquery ANDs the words ('shadow & persona'), which a whole question rarely matches, so the ANDs become
+    ORs and ts_rank_cd puts chunks with more (and closer) matching words first."""
+    with connect() as conn:
+        conn.row_factory = dict_row
+        return conn.execute(
+            """SELECT c.chunk_id AS id, c.text, c.book, c.cw, c.section, c.heading_path, c.author, c.speakers,
+                      c.attribution, c.par_start, c.par_end, c.type, c.section_index, c.chunk_index,
+                      ts_rank_cd(c.tsv, q, 32) AS score             -- 32: rank / (rank + 1), so 0..1
+               FROM chunks c, CAST(replace(plainto_tsquery('english', %s)::text, '&', '|') AS tsquery) q
+               WHERE c.tsv @@ q
+               ORDER BY score DESC LIMIT %s""",
+            [query, k]).fetchall()
+
+
 def cite(h):
     """'Aion (CW 9ii) > The Shadow §14–15' style label."""
     book = f"{h['book']} ({h['cw']})" if h["cw"] else h["book"]

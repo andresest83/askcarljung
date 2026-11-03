@@ -182,3 +182,21 @@ Fixes found while checking the chunks:
 - Coverage gap: no questions yet for CW 1–4 and CW 14.
 - 2026-10-23: golden files stay out of git (`eval/*.jsonl` ignored); all entries that survive review are kept (no cut to 40). New git-ignored `inbox/` for files Andrés shares with Claude.
 - 2026-10-23: Andrés reviewed the draft and kept all 51. His note-based questions dig deeper; Claude's are mostly "what did Jung think about X". The mix is kept on purpose.
+
+## Eval harness: retrieval metrics + pooling labels (2026-10-26 → 2026-11-03, issue #1)
+- **Keyword search:** `chunks.tsv` (generated `to_tsvector('english', text)`) + GIN index; `search.fulltext()` turns `plainto_tsquery`'s ANDs into ORs and ranks with `ts_rank_cd` (no IDF, so not BM25).
+- **`eval/retrieval_eval.py`:** top 20 per answerable entry (41; refusals skipped). Relevant = the chunk contains an evidence quote of the named book (same string match as `check_golden.py`). hit@k, recall@k, MRR for k = 1, 5, 10, 20. Every run goes to `runs/retrieval_eval.jsonl` with commit, dirty flag, golden and chunks md5, per-entry ranks and top ids.
+- **Why the check is word by word:** the searches find passages by meaning or keywords; the checker only decides whether a result *is* a passage of the answer key. Judging by meaning would need a model like the ones being tested, and would not give the same verdict every time. Same story in other words (the scarab in CW 8 §982 vs. the golden quote) is handled by adding that passage to the key with its own quote.
+- **Baseline** (golden set with 1–2 quotes per question): qwen3 hit@5 0.76, hit@1 0.51, MRR 0.64; nomic hit@5 0.44; fulltext hit@5 0.27. Many "misses" were good passages the key didn't know about.
+- **Pooling** (`eval/pool.py`): union of the top 20 of qwen3, nomic and fulltext; Claude read every unlabeled candidate at depth ≤ 10 (970 chunks), judged by meaning and real author (trap questions: only correct-author chunks), and proposed 227 quotes. Andrés reviewed `inbox/pool_review.md` and kept all. 223 merged as evidence with `source: "pool"`; the 4 for t06 dropped because t06 was reworded (Jung did comment on Artemidorus, so the old trap was weak; new question: a line that is Ms. Adler's, not Jung's).
+- **Capped recall** (Andrés, option A): recall@k = found ÷ min(k, all quotes), max 1. Without it a question with 12 good passages can't pass 5/12 at k = 5.
+- **Results** (2026-11-03, 41 entries):
+
+  | Search | hit@1 | hit@5 | hit@10 | recall@5 | recall@20 | MRR |
+  |---|---|---|---|---|---|---|
+  | qwen3-embedding:4b | .85 | .95 | .98 | .80 | .88 | .89 |
+  | nomic-embed-text | .46 | .73 | .73 | .49 | .53 | .57 |
+  | fulltext | .17 | .44 | .56 | .26 | .36 | .30 |
+
+- qwen3's weak spot is **attribution** (hit@5 0.71 vs 1.00 elsewhere): t03 not in the top 20, t04 at rank 6, t05 at 3, t06 at 2. Specific misses at rank 1: a03 (3), q16 (5).
+- Caveat: the labels come from the same three searches and depth 10, so a passage none of them found is still unknown. A new method (hybrid, reranker) can still look worse than it is; then pool again.
