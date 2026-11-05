@@ -1,17 +1,33 @@
-"""Retrieval metrics on the golden set: does the search put the evidence in its top k? (no LLM)
+"""How good is the search? Tests it on the golden set, like checking Google results against an answer key. No LLM.
 
-A retrieved chunk is relevant when it contains one of the entry's evidence quotes, matched as in check_golden.py.
-So the labels are quotes, not chunk ids, and survive re-chunking. Must-refuse entries are skipped (no evidence).
-Per entry, from the top 20:
-  rank      position of the first relevant chunk (None = not in the top 20)
-  hit@k     1 if rank <= k
-  recall@k  evidence quotes found in the top k / the most that could fit: min(k, all the entry's quotes), capped at 1.
-            Without the cap, an entry with 12 quotes could never pass 5/12 at k=5 even with a perfect search.
-            Quotes, not chunks: the 50-word overlap can put one quote in two chunks, and that would count it twice.
-  MRR       mean of 1/rank over the entries (0 when not found)
+For each question, the search returns its 20 best passages, in order. A passage counts as good when it contains,
+word for word, one of the quotes the golden set lists for that question. Quotes are the answer key, not chunk ids,
+so the key still works if we cut the books into chunks differently. Questions the system must refuse are skipped (they have no quotes).
+
+Example. A question has 3 good quotes (A, B, C), and the search returns:
+    1st result: no good quote
+    2nd result: contains quote A
+    3rd result: no good quote
+    4th result: contains quote B
+    5th result: no good quote
+    ... quote C is nowhere in the 20 results
+
+The scores for that question:
+    rank = 2         the first good result is in position 2 (None if there's no good result in the 20)
+    hit@1 = 0        no good result in the top 1
+    hit@5 = 1        at least one good result in the top 5 (1 = yes, 0 = no)
+    recall@5 = 0.67  2 quotes found in the top 5, out of the 3 there are (2 / 3)
+    rr = 0.5         1 / rank: a good first result scores 1, a good second result 0.5, none at all 0
+
+recall@k divides by the quotes that could fit in the top k. With 12 good quotes and 5 places, finding 5 scores
+5 / 5 = 1, not 5 / 12: a perfect search must be able to reach 1. A chunk can hold 2 quotes, so the score stops at 1.
+It counts quotes, not chunks, because chunks overlap by 50 words: one quote found in two chunks would count twice.
+
+The final numbers are averages over all the questions. MRR is the average of rr.
 
 Usage: .venv/bin/python eval/retrieval_eval.py --method qwen3-embedding:4b    (or nomic-embed-text, fulltext)
-Each run is appended to runs/retrieval_eval.jsonl with what produced it (git commit, file hashes) and per-entry ranks.
+Each run is added to runs/retrieval_eval.jsonl, with the scores per question and what produced them (git commit,
+fingerprints of the golden set and the chunks), so two runs can be compared later.
 """
 import argparse
 import hashlib
@@ -72,19 +88,13 @@ def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--method", default="qwen3-embedding:4b", choices=METHODS)
-    ap.add_argument("--golden", default=GOLDEN)
-    ap.add_argument("--note", default="", help="what changed in this run, for the log")
-    a = ap.parse_args()
-
-    entries = [json.loads(line) for line in Path(a.golden).open(encoding="utf-8") if line.strip()]
+def run_eval(method, golden=GOLDEN, note=""):
+    entries = [json.loads(line) for line in Path(golden).open(encoding="utf-8") if line.strip()]
     entries = [e for e in entries if not e["should_refuse"]]
     t0 = time.time()
     rows = []
     for e in entries:
-        hits = retrieve(a.method, e["question"], max(KS))
+        hits = retrieve(method, e["question"], max(KS))
         rows.append({"id": e["id"], "category": e["category"], **score(hits, e["evidence"]),
                      "top": [h["id"] for h in hits]})
         print(f"{e['id']:4} {e['category']:12} rank={rows[-1]['rank'] or '-':>2}  "
@@ -93,19 +103,31 @@ def main():
     overall = summary(rows)
     cats = {c: summary([r for r in rows if r["category"] == c]) for c in sorted({r["category"] for r in rows})}
     cols = ["n", "hit@1", "hit@5", "hit@10", "hit@20", "recall@5", "recall@20", "MRR"]
-    print(f"\n{a.method}  ({time.time() - t0:.0f}s)\n{'':14}" + "".join(f"{c:>10}" for c in cols))
+    print(f"\n{method}  ({time.time() - t0:.0f}s)\n{'':14}" + "".join(f"{c:>10}" for c in cols))
     for name, s in [*cats.items(), ("ALL", overall)]:
         print(f"{name:14}" + "".join(f"{s[c]:>10}" if c == "n" else f"{s[c]:>10.2f}" for c in cols))
 
     LOG.parent.mkdir(exist_ok=True)
+    record = {
+        "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "method": method, "note": note,
+        # lineage: which code, golden set and chunks produced these numbers
+        "commit": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain", "src", "eval")),
+        "golden_md5": md5(golden), "chunks_md5": md5(CHUNKS),
+        "overall": overall, "by_category": cats, "entries": rows,
+    }
     with LOG.open("a", encoding="utf-8") as f:
-        f.write(json.dumps({
-            "ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "method": a.method, "note": a.note,
-            # lineage: which code, golden set and chunks produced these numbers
-            "commit": git("rev-parse", "--short", "HEAD"), "dirty": bool(git("status", "--porcelain", "src", "eval")),
-            "golden_md5": md5(a.golden), "chunks_md5": md5(CHUNKS),
-            "overall": overall, "by_category": cats, "entries": rows}) + "\n")
+        f.write(json.dumps(record) + "\n")
     print(f"\nlogged to {LOG.relative_to(ROOT)}")
+    return record
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--method", default="qwen3-embedding:4b", choices=METHODS)
+    ap.add_argument("--golden", default=GOLDEN)
+    ap.add_argument("--note", default="", help="what changed in this run, for the log")
+    a = ap.parse_args()
+    run_eval(a.method, a.golden, a.note)
 
 
 if __name__ == "__main__":

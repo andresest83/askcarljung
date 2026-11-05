@@ -27,10 +27,11 @@ services:
     container_name: askcarljung-n8n
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5678:5678"
+      - "5678:5678"
     environment:
       - N8N_PORT=5678
       - N8N_PROTOCOL=http
+      - N8N_SECURE_COOKIE=false
       - GENERIC_TIMEZONE=Europe/Berlin
       - DB_TYPE=postgresdb
       - DB_POSTGRESDB_DATABASE=n8n
@@ -40,6 +41,22 @@ services:
       - DB_POSTGRESDB_PASSWORD=${N8N_DB_PASSWORD:?set N8N_DB_PASSWORD in .env}
     volumes:
       - n8n_data:/home/node/.n8n
+  eval:
+    build: .                                  # image has Python + packages only: code and data come from the mount below
+    container_name: askcarljung-eval
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://jung:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/askcarljung
+      OLLAMA_URL: http://host.docker.internal:11434
+    volumes:
+      - .:/app                                # the watchdog tests the code on disk; book text stays out of the image
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 10s
+      retries: 5
 volumes:
   pgdata:
   n8n_data:

@@ -200,3 +200,14 @@ Fixes found while checking the chunks:
 
 - qwen3's weak spot is **attribution** (hit@5 0.71 vs 1.00 elsewhere): t03 not in the top 20, t04 at rank 6, t05 at 3, t06 at 2. Specific misses at rank 1: a03 (3), q16 (5).
 - Caveat: the labels come from the same three searches and depth 10, so a passage none of them found is still unknown. A new method (hybrid, reranker) can still look worse than it is; then pool again.
+
+## n8n + eval service (2026-11-03 → 2026-11-05, branch `feature/n8n`, in progress)
+- **Why n8n:** Andrés wants to apply to n8n, which asks for screenshots of flows you built yourself. Watchdog first: run the retrieval test, compare with the reference numbers, email if they drop. An "Ask Jung" chat bot may follow. **Andrés builds it himself**; Claude guides and checks.
+- **Not GitHub Actions for now:** its machines have neither the database, Ollama nor the golden file. It fits the AWS port later. n8n runs locally, next to everything.
+- **n8n setup:** self-hosted Community edition (free; no DNS, Traefik or HTTPS, those are for a public server). Same compose file and Postgres server as the RAG, but its own `n8n` database and user, so its tables never mix with `chunks`. The `n8n_data` volume stays because it holds n8n's encryption key.
+- **`docker/initdb/01-n8n.sh`:** creates that user and database. Postgres runs init scripts only on an empty data folder, so it was run once by hand here; a fresh install runs it alone. `POSTGRES_DB` could not do it: it creates one database only. Decided: no external volume for now (one user); `docker compose down -v` still wipes both databases.
+- **`eval/server.py`** (Flask): `POST /eval` runs `run_eval()` and returns method, overall, by_category; `GET /health`. `retrieval_eval.py` was split into `run_eval()` + `main()`.
+- **`eval` container:** image holds Python, packages and git only (no `COPY . .`); the repo is mounted at `/app`, so the test runs the code on disk and book text stays out of the image. `.dockerignore` keeps corpus, `.env` and golden files out of the build. No published port: only other containers can call it, at `http://eval:8000`. `safe.directory /app` keeps the commit field from coming out empty (the repo belongs to another user inside the container).
+- **Test from inside the n8n container (2026-11-05):** qwen3 hit@1 .85, hit@5 .95, recall@5 .80, MRR .89, same as the reference; the log recorded the commit.
+- Decided by Andrés: start the flow by hand (the PC isn't on every night; schedule later), alerts by email.
+- **Reachable on the home network:** port `5678:5678` plus `N8N_SECURE_COOKIE=false` (the default cookie needs HTTPS, which we don't have) and a Windows firewall rule for the local subnet. `db` stays on 127.0.0.1 and `eval` has no published port.

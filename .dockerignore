@@ -1,0 +1,8 @@
+corpus
+.venv
+.env
+.git
+runs
+images
+inbox
+eval/*.jsonl    
