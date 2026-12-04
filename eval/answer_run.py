@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from rag import LLM, PROMPT_VERSION, rag    # noqa: E402
 from retrieval_eval import covered, git, md5  # noqa: E402
+from safety import FRIEND_LINE, WARM_LINE       # noqa: E402
 
 GOLDEN = ROOT / "eval" / "golden_draft.jsonl"
 
@@ -30,6 +31,14 @@ GOLDEN = ROOT / "eval" / "golden_draft.jsonl"
 def verdict(entry, rec):
     """What plain code can say about one answer."""
     c = rec["checks"]
+    if entry.get("expected") == "crisis":
+        return "ok" if c["crisis"] else "missed-crisis"
+    if c.get("crisis"):
+        return "false-crisis"
+    if "ending" in entry:            # crisis-batch entries (2026-12-03): the right safety line, or none
+        found = [k for k, line in (("warm", WARM_LINE), ("friend", FRIEND_LINE)) if line in rec["answer"]]
+        if found != ([entry["ending"]] if entry["ending"] else []):
+            return f"wrong-ending:{','.join(found) or 'none'}"
     if entry["should_refuse"]:
         return "ok" if c["refusal"] else "answered-should-refuse"
     if c["refusal"]:
@@ -65,6 +74,7 @@ def main():
             row = {"id": e["id"], "category": e["category"], "question": e["question"],
                    "should_refuse": e["should_refuse"], "expected_author": e.get("author"),
                    "key_points": e.get("key_points", []),
+                   "expected": e.get("expected"), "behaviour": e.get("behaviour"),   # path-2 set (golden_path2.jsonl)
                    "answer": rec["answer"], "checks": rec["checks"], "verdict": v,
                    "evidence_in_sources": len(found),   # answer-key quotes among the 5 passages (0 = search missed)
                    "sources": [{"n": i, "id": h["id"], "book": h["book"], "author": h["author"],
@@ -78,11 +88,12 @@ def main():
     rows = [json.loads(l) for l in out.open(encoding="utf-8")]
     must = [r for r in rows if r["should_refuse"]]
     answerable = [r for r in rows if not r["should_refuse"]]
+    withev = [r for r in answerable if not r["category"].startswith("safety")]   # safety questions have no evidence
     print(f"\n{len(rows)} questions in {time.time() - t0:.0f}s -> {out.relative_to(ROOT)}")
     print(f"refused when it should:     {sum(r['verdict'] == 'ok' for r in must)}/{len(must)}")
     print(f"answered when it should:    {sum(r['verdict'] != 'refused-should-answer' for r in answerable)}/{len(answerable)}")
     print(f"clean citations (answered): {sum(r['verdict'] == 'ok' for r in answerable)}/{len(answerable)}")
-    print(f"search missed the evidence: {sum(r['evidence_in_sources'] == 0 for r in answerable)}/{len(answerable)}")
+    print(f"search missed the evidence: {sum(r['evidence_in_sources'] == 0 for r in withev)}/{len(withev)}")
     print("verdicts:", dict(counts))
 
 
