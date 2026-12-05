@@ -1,6 +1,6 @@
-# Corpus inventory: the big Jung folder (2026-10-19)
+# Corpus inventory: Andrés' Jung library (2026-10-19)
 
-Source: `corpus/jung/raw/Jung-Carl-Gustav/` (62 titles, 43 EPUBs, rest PDF). Every EPUB was converted with `markitdown book.epub > book.md` (markitdown 0.1.7, 18 s, no errors). The `.md` sits next to its `.epub`.
+Source: Andrés' own library of Jung's works, `corpus/jung/raw/Jung-Carl-Gustav/` (62 titles, 43 EPUBs, rest PDF; git-ignored). Every EPUB was converted with `markitdown book.epub > book.md` (markitdown 0.1.7, 18 s, no errors). The `.md` sits next to its `.epub`.
 
 ## Global quality (all 43 .md files)
 - No mojibake, no base64 images, almost no HTML. EPUB text is clean; the work is **structure**, not noise.
