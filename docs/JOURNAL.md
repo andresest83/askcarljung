@@ -97,7 +97,7 @@ Pipeline:
 - Fine-tuning learned the **style, not the facts**. RAG gives facts with sources; the two can be combined.
 
 ## Corpus v2: rebuild from scratch (2026-10-19)
-Andrés added a folder of 62 Jung titles (43 EPUBs). Plan, decisions and per-book verdicts: `notes/corpus-inventory.md`.
+Corpus v2 is built from Andrés' own library of Jung's works (62 titles: 43 EPUB editions, the rest PDF). Plan, decisions and per-book verdicts: `notes/corpus-inventory.md`.
 - **Manifest** `books.json` (in git: titles + paths, no text). `clean.py` has one function per book *type*, not per book.
 - Dropped from v1: *Collected Papers* and *Theory of Psychoanalysis* (older translations of CW text). Kept: *Psychology of the Unconscious* (CW Suppl. B, not in our CW set), MDR (same translation as the new EPUB).
 - EPUB → MD with `markitdown` (0.1.7): text is clean (no mojibake); the work is structure.
